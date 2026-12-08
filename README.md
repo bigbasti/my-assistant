@@ -16,6 +16,7 @@ A docked, always-on-top macOS panel showing Teams chats, Outlook mail, to-dos an
 - **Messages** — new Teams chats (violet) and Outlook mails (blue), newest first, glowing for their first 10 minutes. Click to open the exact chat or mail; ✓ to dismiss, ⟲ to snooze, 🗑 to delete a mail. Right-click for *Create To Do* or *Clear all from …*.
 - **To Dos** — one-line tasks with due dates (orange today, red overdue), rich-text notes and reschedule. *Show more* expands the section to half the panel.
 - **Today** — the next meetings first; a countdown under 10 minutes, red under 5, pulsing under 1 and a glowing border once started (with a chime). Join opens Teams, Zoom, Webex or Meet. Tomorrow's meetings appear when today is nearly done.
+- **Privacy** — the 👁 next to *Messages* blurs every message, to-do and meeting in place until you click it again. While your screen is shared or recorded, the header shows **NOT SHARED** (panel hidden from viewers) or an orange **SHARED** (if *Hide panel from screen sharing* is off).
 
 The example data in these screenshots is fictional (`My Assistant --demo`).
 

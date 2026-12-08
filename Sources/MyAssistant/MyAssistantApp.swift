@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let reserver = ScreenReserver()
     let model = AppModel(persistence: Persistence(url: DemoData.isEnabled ? DemoData.stateURL : Persistence.defaultURL))
     lazy var sharingGuard = ScreenSharingGuard(model: model)
+    lazy var shareDetector = ScreenShareDetector(model: model)
     lazy var keeper = AppKeeper(model: model)
     lazy var updater = Updater(model: model)
     lazy var fullscreenWatcher = FullscreenWatcher(
@@ -61,11 +62,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             DemoData.populate(model)
             dock.show()
             sharingGuard.start()
+            shareDetector.start()
             model.startTimer()
             return
         }
         dock.show()
         sharingGuard.start()
+        shareDetector.start()
         model.startTimer()
         coordinator.start()
         keeper.start()

@@ -18,6 +18,8 @@ public final class AppModel {
     @ObservationIgnored private let clock: () -> Date
     /// Bumped every tick so views depending on time re-evaluate.
     public private(set) var tickCount = 0
+    /// True while another app is capturing the screen (set by `ScreenShareDetector`).
+    public var isScreenCaptured = false
 
     public var settings: AppSettings {
         get { state.settings }

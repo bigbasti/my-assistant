@@ -28,6 +28,7 @@ struct TodoSection: View {
                             TodoRow(model: model, item: t, showsTrash: expanded, isOpen: openID == t.id) {
                                 withAnimation(Self.motion) { openID = openID == t.id ? nil : t.id }
                             }
+                            .privacyBlurred(model.settings.privacyBlur)
                             .transition(.asymmetric(insertion: .move(edge: .top).combined(with: .opacity),
                                                     removal: .scale(scale: 0.92).combined(with: .opacity)))
                         }
