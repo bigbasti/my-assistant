@@ -20,3 +20,24 @@ import Foundation
         #expect(shareLabel(capturing: true, hiddenFromSharing: false) == .shared)
     }
 }
+
+@Suite struct ShareDebouncerTests {
+    let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+
+    @Test func debouncerIgnoresShortFlicker() {
+        var d = ShareDebouncer()
+        do { let v = d.update(signal: true, now: t0); #expect(!v) }
+        do { let v = d.update(signal: true, now: t0.addingTimeInterval(1)); #expect(!v) }
+        do { let v = d.update(signal: false, now: t0.addingTimeInterval(1.5)); #expect(!v) }
+        do { let v = d.update(signal: true, now: t0.addingTimeInterval(2)); #expect(!v) }
+        do { let v = d.update(signal: true, now: t0.addingTimeInterval(3.9)); #expect(!v) }
+        do { let v = d.update(signal: true, now: t0.addingTimeInterval(4)); #expect(v) }
+    }
+
+    @Test func debouncerTurnsOffImmediately() {
+        var d = ShareDebouncer()
+        _ = d.update(signal: true, now: t0)
+        do { let v = d.update(signal: true, now: t0.addingTimeInterval(2)); #expect(v) }
+        do { let v = d.update(signal: false, now: t0.addingTimeInterval(2.1)); #expect(!v) }
+    }
+}
