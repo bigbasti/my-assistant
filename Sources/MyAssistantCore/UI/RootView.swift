@@ -55,10 +55,9 @@ public struct RootView: View {
                 Text("\(items.count)").font(.caption.bold()).padding(.horizontal, 8).padding(.vertical, 2)
                     .background(.tint.opacity(0.3), in: .capsule)
                     .contentTransition(.numericText())
-                if model.settings.hideFromScreenSharing {
-                    Image(systemName: "eye.slash").font(.caption).foregroundStyle(.secondary)
-                        .help("Hidden from screen sharing")
-                }
+                privacyButton
+            } center: {
+                shareIndicator
             }
             if items.isEmpty {
                 ContentUnavailableView("All caught up", systemImage: "tray")
@@ -78,6 +77,7 @@ public struct RootView: View {
                                                  let r = await model.deleteMail(n)
                                                  return r.message
                                              } : nil)
+                            .privacyBlurred(model.settings.privacyBlur)
                             .transition(.asymmetric(
                                 insertion: .move(edge: .top).combined(with: .opacity),
                                 removal: .scale(scale: 0.92).combined(with: .opacity)))
@@ -136,6 +136,7 @@ public struct RootView: View {
         EventCard(event: e, onOpen: { model.open(e.webLink) },
                   onJoin: { model.open(e.joinURL) },
                   onDismiss: { withAnimation(Self.motion) { model.events.dismiss(e.id) } })
+        .privacyBlurred(model.settings.privacyBlur)
         .contextMenu {
             Button { createTodo { model.todos.add(from: e) } } label: { Label("Create To Do", systemImage: "checklist") }
         }
@@ -151,11 +152,46 @@ public struct RootView: View {
         .padding(.horizontal, 8).padding(.top, 6)
     }
 
+    private var privacyButton: some View {
+        let on = model.settings.privacyBlur
+        return Button {
+            model.settings.privacyBlur.toggle()
+            model.save()
+        } label: {
+            Image(systemName: on ? "eye.slash" : "eye")
+                .font(.caption).foregroundStyle(.secondary)
+                .contentTransition(.symbolEffect(.replace))
+                .frame(width: 18, height: 18).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .help(on ? "Show contents" : "Blur contents for privacy")
+    }
+
+    @ViewBuilder private var shareIndicator: some View {
+        switch shareLabel(capturing: model.isScreenCaptured, hiddenFromSharing: model.settings.hideFromScreenSharing) {
+        case .notShared:
+            Text("NOT SHARED").font(.caption2.bold()).foregroundStyle(.secondary)
+                .help("Your screen is being shared, but this panel is hidden from viewers")
+        case .shared:
+            Text("SHARED").font(.caption2.bold()).foregroundStyle(.orange)
+                .help("Your screen is being shared and viewers can see this panel. Turn on \"Hide panel from screen sharing\" in Settings to hide it.")
+        case nil:
+            EmptyView()
+        }
+    }
+
     private func header<T: View>(_ title: String, kinds: [SourceKind], @ViewBuilder trailing: () -> T) -> some View {
+        header(title, kinds: kinds, trailing: trailing) { EmptyView() }
+    }
+
+    private func header<T: View, C: View>(_ title: String, kinds: [SourceKind], @ViewBuilder trailing: () -> T,
+                                          @ViewBuilder center: () -> C) -> some View {
         HStack(spacing: 8) {
             Text(title).font(.title3.bold())
             trailing()
-            Spacer()
+            Spacer(minLength: 0)
+            center()
+            Spacer(minLength: 0)
             ForEach(kinds, id: \.self) { k in
                 let (color, tip) = Self.dot(model.status[k])
                 Circle().fill(color).frame(width: 8, height: 8).help("\(k.rawValue.capitalized): \(tip)")
